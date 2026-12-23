@@ -102,7 +102,7 @@ npm run dev          # développement local
 npm run test         # tests unitaires, générateur en premier
 npm run seed         # valide data/exercises.json et pousse en base
 npm run typecheck
-npx supabase db push # applique les migrations
+npx supabase db push --remote # applique les migrations
 ```
 
 ## Supabase CLI : lien avec le projet hébergé

@@ -12,7 +12,7 @@ Périmètre, écrans et algorithme : voir `docs/`. `CLAUDE.md` porte les règles
 npm install
 cp .env.example .env.local     # puis remplir les clés Supabase
 npx supabase link --project-ref <ref-du-projet>
-npx supabase db push           # applique les migrations
+npx supabase db push --remote # applique les migrations
 npm run seed                   # valide data/exercises.json et pousse en base
 npm run dev
 ```
@@ -44,7 +44,7 @@ reste ouvert sinon.
 | `npm run seed` | valide `data/exercises.json` et pousse en base |
 | `npm run seed:check` | valide seulement, n'écrit rien |
 | `npm run db:types` | régénère `types/database.ts` depuis le projet lié |
-| `npx supabase db push` | applique les migrations |
+| `npx supabase db push --remote` | applique les migrations |
 
 ## Banque d'exercices
 
