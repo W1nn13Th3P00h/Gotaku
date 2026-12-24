@@ -17,6 +17,7 @@ type ExerciseRow = {
   slug: string
   name: string
   type: Exercise['type']
+  is_strength: boolean
   position: Exercise['position']
   symmetry: Exercise['symmetry']
   intensity: 1 | 2 | 3
@@ -32,7 +33,7 @@ export async function loadCatalog(supabase: SupabaseClient): Promise<CatalogExer
   const { data, error } = await supabase
     .from('exercises')
     .select(
-      'id, slug, name, type, position, symmetry, intensity, duration_target_s, duration_min_s, duration_max_s, active, exercise_zones(zone_code, is_primary), exercise_equipment(equipment_code)',
+      'id, slug, name, type, is_strength, position, symmetry, intensity, duration_target_s, duration_min_s, duration_max_s, active, exercise_zones(zone_code, is_primary), exercise_equipment(equipment_code)',
     )
     .eq('active', true)
 
@@ -45,6 +46,7 @@ export async function loadCatalog(supabase: SupabaseClient): Promise<CatalogExer
       slug: row.slug,
       name: row.name,
       type: row.type,
+      is_strength: row.is_strength,
       position: row.position,
       symmetry: row.symmetry,
       zones: row.exercise_zones.map((z) => z.zone_code),

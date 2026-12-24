@@ -22,6 +22,7 @@ function makeExercise(overrides: Partial<Exercise> & { zones: ZoneCode[] }): Exe
     id: overrides.id ?? `id-${seq}`,
     slug: overrides.slug ?? `ex-${seq}`,
     type: overrides.type ?? 'active_stretch',
+    is_strength: overrides.is_strength ?? false,
     position: overrides.position ?? 'standing',
     symmetry: overrides.symmetry ?? 'symmetric',
     zones: overrides.zones,

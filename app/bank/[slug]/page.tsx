@@ -33,6 +33,11 @@ export default async function ExercisePage({
           <p className="mt-1 text-sm text-muted">
             {EXERCISE_TYPE_LABELS[exercise.type]} · {formatDurationShort(exercise.durationTargetS)}
           </p>
+          {exercise.isStrength ? (
+            <div className="mt-2">
+              <Chip>Renfo</Chip>
+            </div>
+          ) : null}
         </div>
         <AddToCompositionButton exerciseId={exercise.id} />
       </header>

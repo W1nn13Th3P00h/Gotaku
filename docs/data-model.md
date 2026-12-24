@@ -77,6 +77,14 @@ rattachée à plusieurs zones via `practice_zones`.
 
 Le type porte l'ordonnancement de la séance, voir `docs/generator.md`.
 
+## Renforcement
+
+`is_strength`, booléen, faux par défaut. Indépendant du type : un exercice peut être à la
+fois un étirement et du renfo (squat cosaque, `active_stretch` marqué renfo). Un exercice
+de type `muscle_activation` marqué `is_strength` est du renfo pur, un `muscle_activation`
+non marqué reste une activation légère. Le marqueur est exposé dans l'interface, en filtre
+de la banque et via l'objectif du générateur (voir `docs/generator.md`).
+
 ## Matériel
 
 `band`, `barbell`, `box`, `ball`, `foam_roller`, `medicine_ball`, `pipe`, `weight`,
@@ -169,6 +177,7 @@ create table exercises (
   name              text not null,
   instructions      text[] not null check (array_length(instructions, 1) between 1 and 6),
   type              exercise_type not null,
+  is_strength       boolean not null default false,
   position          body_position not null,
   symmetry          symmetry_type not null,
   intensity         int not null check (intensity between 1 and 3),
@@ -342,6 +351,7 @@ Règles de validation Zod, toutes bloquantes :
 - `slug` en minuscules et tirets, unique dans le fichier
 - `zones` non vide, valeurs dans le référentiel, sans doublon
 - `primary_zone` obligatoirement présente dans `zones`
+- `is_strength` optionnel, faux par défaut
 - `equipment` sans doublon, valeurs dans le référentiel, tableau vide autorisé
 - `duration_min_s` inférieure ou égale à `duration_target_s`, elle-même inférieure ou égale
   à `duration_max_s`

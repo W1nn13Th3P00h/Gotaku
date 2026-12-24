@@ -272,6 +272,14 @@ describe('seed_exercises', () => {
     expect(zone_code).toBe(sample.primary_zone)
   })
 
+  it('reporte le marqueur renfo du JSON', async () => {
+    const { slugs } = await one<{ slugs: string[] }>(
+      db,
+      'select array_agg(slug) as slugs from exercises where is_strength',
+    )
+    expect([...slugs].sort()).toEqual(bank.filter((ex) => ex.is_strength).map((ex) => ex.slug).sort())
+  })
+
   it('est idempotent : un second passage identique ne crée rien', async () => {
     const report = await one<{ inserted: number; updated: number; deactivated: number }>(
       db,

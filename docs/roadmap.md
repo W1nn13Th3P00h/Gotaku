@@ -67,13 +67,13 @@ l'interface, affinage des messages d'échec du générateur, réglages de la tol
 
 ## État de la banque
 
-La banque est déjà constituée : 330 exercices dans `data/exercises.json`, validés contre
+La banque est déjà constituée : 347 exercices, dont 43 marqués renfo, dans `data/exercises.json`, validés contre
 les référentiels, sans slug ni nom en doublon. Le chantier de remplissage initialement
 prévu en parallèle du code n'a plus lieu d'être.
 
 Zones les plus faiblement pourvues, à connaître pour ne pas s'étonner d'une génération
-maigre quand elles sont demandées seules : `shins` 4 exercices, `neck` 5, `triceps` 5,
-`it_bands` 5, `feet` 6, `biceps` 8. C'est acceptable tant que le générateur ne promet pas
+maigre quand elles sont demandées seules : `shins` 5 exercices, `neck` 5, `triceps` 8,
+`it_bands` 6, `feet` 7, `biceps` 10. C'est acceptable tant que le générateur ne promet pas
 une couverture qu'il ne peut pas tenir, ce que garantit le motif d'échec
 `ZONES_UNSERVABLE`.
 

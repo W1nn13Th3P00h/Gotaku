@@ -20,6 +20,7 @@ export function generateSession(
   const filterOpts = {
     zones: input.zones,
     equipment: input.equipment,
+    goal: input.goal,
     excludedTypes: input.excludedTypes,
     maxIntensity: input.maxIntensity,
   }

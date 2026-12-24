@@ -12,6 +12,8 @@ export type BankFilters = {
   search?: string
   zone?: ZoneCode
   type?: ExerciseType
+  /** Vrai : uniquement les exercices marqués renfo. */
+  strength?: boolean
   equipment?: EquipmentCode
 }
 
@@ -21,6 +23,7 @@ export type ExerciseSummary = {
   slug: string
   name: string
   type: ExerciseType
+  isStrength: boolean
   primaryZone: ZoneCode
   zones: ZoneCode[]
   equipment: EquipmentCode[]
@@ -53,6 +56,7 @@ export type RawExerciseRow = {
   slug: string
   name: string
   type: ExerciseType
+  is_strength: boolean
   duration_target_s: number
   exercise_zones: { zone_code: ZoneCode; is_primary: boolean }[]
   exercise_equipment: { equipment_code: EquipmentCode }[]
@@ -88,6 +92,7 @@ export function mapExerciseRow(
     slug: row.slug,
     name: row.name,
     type: row.type,
+    isStrength: row.is_strength,
     primaryZone: primary.zone_code,
     zones: row.exercise_zones.map((z) => z.zone_code),
     equipment: row.exercise_equipment.map((e) => e.equipment_code),
@@ -110,6 +115,7 @@ const EXERCISE_SUMMARY_COLUMNS = `
   slug,
   name,
   type,
+  is_strength,
   duration_target_s,
   exercise_zones ( zone_code, is_primary ),
   exercise_equipment ( equipment_code )
@@ -143,6 +149,9 @@ export async function listExercises(
   if (filters.type) {
     query = query.eq('type', filters.type)
   }
+  if (filters.strength) {
+    query = query.eq('is_strength', true)
+  }
 
   const { data, error } = await query
   if (error) throw error
@@ -173,6 +182,7 @@ export async function getExerciseBySlug(
       slug,
       name,
       type,
+      is_strength,
       duration_target_s,
       instructions,
       contraindications,

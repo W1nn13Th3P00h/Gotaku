@@ -15,7 +15,7 @@ import { ZONE_CODES } from '@/lib/referentials'
 
 export type VariationInput = Pick<
   GeneratorInput,
-  'targetDurationS' | 'zones' | 'equipment' | 'excludedTypes' | 'maxIntensity'
+  'targetDurationS' | 'zones' | 'equipment' | 'goal' | 'excludedTypes' | 'maxIntensity'
 >
 
 /**
@@ -39,6 +39,7 @@ export function pickVariationExercise(
 
   const baseFilterOpts: Omit<FilterOptions, 'zones'> = {
     equipment: input.equipment,
+    goal: input.goal,
     excludedTypes: input.excludedTypes,
     maxIntensity: input.maxIntensity,
   }

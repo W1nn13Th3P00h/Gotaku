@@ -117,6 +117,15 @@ export const EXERCISE_TYPE_LABELS: Record<ExerciseType, string> = {
   muscle_activation: 'Activation musculaire',
 }
 
+/** Objectif d'une séance. `mixed` équivaut à l'absence de contrainte. */
+export const SESSION_GOALS = [
+  { code: 'mobility', label: 'Mobilité' },
+  { code: 'strength', label: 'Renfo' },
+  { code: 'mixed', label: 'Mixte' },
+] as const
+
+export type SessionGoal = (typeof SESSION_GOALS)[number]['code']
+
 /**
  * Champ interne. Sert uniquement au regroupement dans l'ordre de la séance pour
  * éviter de se relever entre chaque exercice. Jamais affiché, jamais filtrable.
