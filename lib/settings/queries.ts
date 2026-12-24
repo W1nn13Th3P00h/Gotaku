@@ -8,6 +8,19 @@ import type { EquipmentCode, MobilityFocusCode, PracticeCode } from '@/lib/refer
  * même schéma d'upsert que `lib/push/queries.ts` (reminders).
  */
 
+/** `false` tant que le compte n'a enregistré aucun réglage : premier usage. */
+export async function hasSettings(supabase: SupabaseClient): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('user_settings')
+    .select('user_id')
+    .limit(1)
+    .maybeSingle()
+
+  if (error) throw error
+
+  return data !== null
+}
+
 /** Matériel disponible par défaut, `[]` si l'utilisateur n'a jamais réglé. */
 export async function getAvailableEquipment(supabase: SupabaseClient): Promise<EquipmentCode[]> {
   const { data, error } = await supabase

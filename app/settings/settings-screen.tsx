@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 
+import { AccountSection } from '@/app/settings/account-section'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Field, FormMessage, inputClasses, selectClasses } from '@/components/ui/field'
-import { BackLink, Page, PageHeader, Section } from '@/components/ui/page'
+import { BackLink, Page, PageHeader } from '@/components/ui/page'
 import { ToggleChip } from '@/components/ui/chip'
 import { createReminder, deleteReminder, updateReminder, type Reminder } from '@/lib/push/queries'
-import { subscribeToPush } from '@/lib/push/subscribe'
+import { isSubscribedToPush, subscribeToPush } from '@/lib/push/subscribe'
 import {
   EQUIPMENT,
   MOBILITY_FOCUSES,
@@ -41,6 +42,7 @@ import { createClient } from '@/lib/supabase/client'
  */
 
 type Props = {
+  email: string
   reminders: Reminder[]
   availableEquipment: EquipmentCode[]
   practices: PracticeCode[]
@@ -141,14 +143,29 @@ function getDetectedTimezoneServerSnapshot(): string {
   return ''
 }
 
+const NO_TIMEZONES: string[] = []
+let timezonesCache: string[] | null = null
+
+/** Mis en cache : `useSyncExternalStore` exige une référence stable. */
+function getTimezonesSnapshot(): string[] {
+  timezonesCache ??= Intl.supportedValuesOf?.('timeZone') ?? NO_TIMEZONES
+  return timezonesCache
+}
+
+/** Vide côté serveur : sa liste peut différer de celle du navigateur (hydratation). */
+function getTimezonesServerSnapshot(): string[] {
+  return NO_TIMEZONES
+}
+
 type ReminderCardProps = {
+  timezones: string[]
   draft: ReminderDraft
   onChange: (patch: Partial<ReminderDraft>) => void
   onSave: () => void
   onDelete: () => void
 }
 
-function ReminderCard({ draft, onChange, onSave, onDelete }: ReminderCardProps) {
+function ReminderCard({ timezones, draft, onChange, onSave, onDelete }: ReminderCardProps) {
   function toggleWeekday(value: number) {
     onChange({
       weekdays: draft.weekdays.includes(value)
@@ -188,12 +205,21 @@ function ReminderCard({ draft, onChange, onSave, onDelete }: ReminderCardProps) 
         </fieldset>
 
         <Field label="Fuseau horaire">
-          <input
-            type="text"
+          <select
             value={draft.timezone}
             onChange={(e) => onChange({ timezone: e.target.value, saveError: null, saved: false })}
-            className={inputClasses}
-          />
+            className={selectClasses}
+          >
+            {/* La valeur en place peut manquer à la liste du navigateur (alias, `UTC`). */}
+            {timezones.includes(draft.timezone) ? null : (
+              <option value={draft.timezone}>{draft.timezone}</option>
+            )}
+            {timezones.map((timezone) => (
+              <option key={timezone} value={timezone}>
+                {timezone}
+              </option>
+            ))}
+          </select>
         </Field>
 
         <Field label="Rappel actif" inline>
@@ -224,6 +250,7 @@ function ReminderCard({ draft, onChange, onSave, onDelete }: ReminderCardProps) 
 }
 
 export function SettingsScreen({
+  email,
   reminders,
   availableEquipment,
   practices: initialPractices,
@@ -247,7 +274,15 @@ export function SettingsScreen({
     getDetectedTimezoneSnapshot,
     getDetectedTimezoneServerSnapshot,
   )
+  const timezones = useSyncExternalStore(
+    subscribeNoop,
+    getTimezonesSnapshot,
+    getTimezonesServerSnapshot,
+  )
   const [activating, setActivating] = useState(false)
+  const [activationError, setActivationError] = useState(false)
+  /** `null` : vérification en cours. */
+  const [subscribed, setSubscribed] = useState<boolean | null>(null)
 
   // T004 : enregistrement du service worker, condition préalable à tout
   // abonnement (Phase 2, Foundational). Jamais de demande de permission ici.
@@ -255,16 +290,22 @@ export function SettingsScreen({
     if ('serviceWorker' in navigator) {
       void navigator.serviceWorker.register('/sw.js')
     }
+    // Échec de lecture : proposer l'activation, sans effet si déjà abonné.
+    isSubscribedToPush().then(setSubscribed, () => setSubscribed(false))
   }, [])
 
   async function handleActivate() {
     if (activating) return
     setActivating(true)
+    setActivationError(false)
     try {
       // Pas besoin de lire le résultat ici : `getPermissionSnapshot` est relu
       // à chaque rendu, y compris celui déclenché par `setActivating(false)`
       // ci-dessous, donc reflète déjà l'état système à jour.
-      await subscribeToPush()
+      const result = await subscribeToPush()
+      setSubscribed(result.ok)
+    } catch {
+      setActivationError(true)
     } finally {
       // Toujours réactiver le bouton, même si `subscribeToPush` a levé (ex.
       // NEXT_PUBLIC_VAPID_PUBLIC_KEY absente) : jamais bloqué en désactivé
@@ -359,7 +400,13 @@ export function SettingsScreen({
         : await updateReminder(supabase, draft.id, input)
 
     if (!result.ok) {
-      patchDraft(key, { saving: false, saveError: 'Sélectionne au moins un jour pour activer le rappel.' })
+      patchDraft(key, {
+        saving: false,
+        saveError:
+          result.reason === 'NO_WEEKDAY'
+            ? 'Sélectionne au moins un jour pour activer le rappel.'
+            : 'Choisis un fuseau horaire valide.',
+      })
       return
     }
 
@@ -393,7 +440,9 @@ export function SettingsScreen({
               Les notifications de rappel ne fonctionnent que depuis l&apos;application installée.
             </p>
           </Card>
-        ) : permission === 'granted' ? (
+        ) : permission === 'granted' && subscribed === null ? (
+          <Card className="text-sm text-muted">Vérification des notifications…</Card>
+        ) : permission === 'granted' && subscribed ? (
           <Card className="text-sm text-muted">Notifications activées.</Card>
         ) : permission === 'denied' ? (
           <Card className="text-sm text-muted">
@@ -409,6 +458,11 @@ export function SettingsScreen({
             {activating ? 'Activation…' : 'Activer les notifications'}
           </Button>
         )}
+        {activationError ? (
+          <div className="mt-3">
+            <FormMessage kind="error">Activation impossible, réessaie.</FormMessage>
+          </div>
+        ) : null}
       </section>
 
       <div className="mt-8">
@@ -417,6 +471,7 @@ export function SettingsScreen({
         {reminderDrafts.map((draft) => (
           <ReminderCard
             key={draft.key}
+            timezones={timezones}
             draft={draft}
             onChange={(patch) => patchDraft(draft.key, patch)}
             onSave={() => void handleSaveReminder(draft.key)}
@@ -560,13 +615,7 @@ export function SettingsScreen({
         l'accueil à la génération, au rappel, à la dernière séance et aux accès
         modèles/banque/historique, « rien d'autre ».
       */}
-      <Section title="Compte" className="mt-8">
-        <form action="/auth/signout" method="post">
-          <Button type="submit" block>
-            Se déconnecter
-          </Button>
-        </form>
-      </Section>
+      <AccountSection email={email} />
     </Page>
   )
 }

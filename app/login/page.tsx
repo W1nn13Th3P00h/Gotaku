@@ -10,7 +10,7 @@ export default function LoginPage() {
     <Page layout="centered" className="gap-8">
       <PageHeader
         title="Gokaku"
-        subtitle="Application personnelle. Le compte se crée dans Supabase, pas ici."
+        subtitle="Mobilité et étirements. Accès sur invitation."
       />
       <Suspense>
         <LoginForm />

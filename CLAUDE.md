@@ -2,14 +2,18 @@
 
 ## Ce qu'est ce projet
 
-Application personnelle mono-utilisateur d'accompagnement aux séances de mobilité et
+Application privée d'accompagnement aux séances de mobilité et
 d'étirements. Elle repose sur une banque d'exercices richement taggée, un générateur qui
 compose une séance respectant une durée cible, et un mode exécution guidée au timer.
 Un rappel push quotidien pousse à faire la séance.
 
-Un seul utilisateur réel. Aucune fonctionnalité sociale, aucun partage, aucun onboarding
-multi-comptes. L'authentification existe uniquement pour protéger l'accès et rattacher les
-données, pas pour gérer une population d'utilisateurs.
+Deux à quatre utilisateurs, chacun avec son compte, ses réglages, ses rappels et ses
+séances, totalement indépendants. Les comptes sont créés à la main dans le dashboard
+Supabase : ni inscription publique, ni rôles, ni écran d'administration, ni partage, ni
+fonctionnalité sociale. Seule la banque d'exercices est commune.
+
+Toute table portant des données personnelles a une RLS sur `auth.uid()` et figure dans
+`lib/db/isolation.test.ts`. Une vue ou une fonction qui les lit reste `security invoker`.
 
 ## Méthode de travail
 

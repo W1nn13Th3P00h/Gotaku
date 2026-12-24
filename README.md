@@ -1,6 +1,6 @@
 # Gokaku
 
-Application personnelle mono-utilisateur d'accompagnement aux séances de mobilité et
+Application privée, quelques comptes indépendants, d'accompagnement aux séances de mobilité et
 d'étirements. Banque d'exercices taggée, générateur de séance sous contrainte de durée,
 exécution guidée au timer, rappel push quotidien.
 
@@ -21,17 +21,18 @@ npm run dev
 
 ## Authentification
 
-Adresse et mot de passe. Un seul compte, créé à la main, une fois, dans le dashboard
-Supabase : Authentication > Users > Add user, avec « Auto Confirm User » coché pour ne
-pas avoir à valider un mail.
+Adresse et mot de passe, un compte par personne. Chaque compte a ses propres réglages,
+rappels, séances, modèles et trophées, isolés par la RLS. La banque est commune.
 
-L'application n'appelle jamais `signUp`. Il n'existe donc aucun parcours d'inscription,
-et rien à fermer côté Supabase. Mot de passe oublié : le réinitialiser depuis le
-dashboard.
+L'application n'appelle jamais `signUp`. L'inscription publique doit être désactivée dans
+Authentication > Sign In / Providers, sinon l'endpoint Supabase reste ouvert à tous.
 
-Pense à désactiver l'inscription publique dans Authentication > Sign In / Providers si
-elle est active, par principe. Rien dans le code ne l'utilise, mais l'endpoint Supabase
-reste ouvert sinon.
+Tout se gère dans Authentication > Users :
+
+- **Ajouter un compte** : Add user, avec un mot de passe provisoire et « Auto Confirm
+  User » coché. La personne le remplace ensuite dans Réglages > Compte.
+- **Mot de passe oublié** : aucun parcours dans l'app, le réinitialiser côté Supabase.
+- **Supprimer un compte** : efface aussi définitivement toutes ses données, en cascade.
 
 ## Commandes
 
