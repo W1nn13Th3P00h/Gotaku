@@ -1,9 +1,10 @@
 import { cost, costForDuration } from '@/lib/generator/cost'
+import { matchesGoal } from '@/lib/generator/filter'
 import { createRng } from '@/lib/generator/rng'
 import { weightedPick } from '@/lib/generator/select'
 import type { Exercise, ExerciseId, GeneratorContext } from '@/lib/generator/types'
 import { computeDeficits, computeTargetShares, weight } from '@/lib/generator/weighting'
-import type { EquipmentCode, ZoneCode } from '@/lib/referentials'
+import type { EquipmentCode, SessionGoal, ZoneCode } from '@/lib/referentials'
 
 export type SessionItemForReplace = {
   exercise: Exercise
@@ -18,6 +19,8 @@ export type ReplaceParams = {
   availableEquipment: EquipmentCode[]
   /** Zones demandées de la séance d'origine, pour retrouver la même pondération. */
   requestedZones: ZoneCode[]
+  /** Objectif de la séance d'origine. */
+  goal?: SessionGoal
   preferNeglectedZones?: boolean
   /** Budget cible de la séance d'origine, pour retrouver la même pondération. */
   sessionTargetDurationS: number
@@ -51,7 +54,9 @@ export function replaceExercise(params: ReplaceParams): ReplaceResult {
     e.active &&
     e.id !== target.exercise.id &&
     !inSessionIds.has(e.id) &&
-    e.type === target.exercise.type &&
+    // En renfo, le marqueur remplace le type : sinon la chaise n'aurait aucun substitut.
+    (params.goal === 'strength' || e.type === target.exercise.type) &&
+    matchesGoal(e, params.goal) &&
     e.equipment.every((eq) => equipmentSet.has(eq))
 
   // Fenêtre de zone primaire ±15 %, puis toute zone du remplacé ±15 %, puis ±30 %.

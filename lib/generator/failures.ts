@@ -44,7 +44,7 @@ export function computeEmptyCatalogDetail(
     reason: 'EMPTY_CATALOG',
     dominantCause: 'both',
     message:
-      'Ni le matériel ni les zones ne suffisent seuls : vérifie aussi le type exclu et l\'intensité maximale.',
+      'Ni le matériel ni les zones ne suffisent seuls : vérifie aussi l\'objectif, le type exclu et l\'intensité maximale.',
   }
 }
 

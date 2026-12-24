@@ -12,6 +12,7 @@ type GeneratorInput = {
   targetDurationS: number;
   zones: ZoneCode[];              // non vide
   equipment: EquipmentCode[];     // vide = sans matériel
+  goal?: 'mobility' | 'strength' | 'mixed'; // défaut 'mixed', aucun filtre
   excludedTypes?: ExerciseType[];
   requiredTypes?: ExerciseType[]; // au moins un exercice de chacun
   maxIntensity?: 1 | 2 | 3;
@@ -64,6 +65,11 @@ Un exercice est candidat s'il vérifie toutes les conditions suivantes :
 - au moins une de ses zones appartient aux zones demandées
 - son type n'est pas dans `excludedTypes`
 - son intensité est inférieure ou égale à `maxIntensity`
+- il convient à l'objectif `goal` :
+  - `strength` : `is_strength` vrai
+  - `mobility` : tout sauf le renfo pur, c'est-à-dire `is_strength` vrai et type
+    `muscle_activation`. Un étirement marqué renfo reste candidat
+  - `mixed` ou absent : aucune contrainte
 
 L'inclusion du matériel est stricte. Un exercice réclamant un élastique et un rouleau
 n'est candidat que si les deux sont disponibles.
@@ -99,8 +105,8 @@ revient jamais en arrière sur sa consommation, c'est la condition du détermini
 
 Si actif, les zones éligibles sont les zones du référentiel qui ne sont pas dans
 `input.zones`, restreintes à celles ayant au moins un candidat filtrable avec les
-mêmes règles que l'étape 1, sauf la contrainte de zone (matériel disponible inclus
-strictement, type pas dans `excludedTypes`, intensité inférieure ou égale à
+mêmes règles que l'étape 1, sauf la contrainte de zone (objectif `goal` respecté,
+matériel disponible inclus strictement, type pas dans `excludedTypes`, intensité inférieure ou égale à
 `maxIntensity`, `active` vrai). Si cet ensemble est vide, le bonus s'annule
 silencieusement : pas d'échec, pas de dégradation visible.
 
@@ -346,6 +352,10 @@ est élargie à l'ensemble des zones de l'exercice remplacé, puis la fenêtre d
 élargie à 30 pour cent. Si rien ne convient, la fonction le dit, l'interface ne propose pas
 un remplacement impossible.
 
+L'objectif `goal` de la séance s'applique aussi au substitut. Avec `strength`, il remplace
+la contrainte de type : tout exercice marqué renfo est un substitut valable, sinon la
+chaise (`passive_stretch`) n'en aurait aucun.
+
 ## Tests obligatoires
 
 Le générateur est testé avant tout branchement à l'interface.
@@ -355,6 +365,8 @@ Le générateur est testé avant tout branchement à l'interface.
   suffisamment fourni
 - respect du budget, durée totale dans la tolérance sur 200 générations aléatoires
 - matériel, aucun exercice retenu ne réclame un matériel absent, sur 200 générations
+- objectif, `strength` ne retient que des exercices marqués renfo, bonus et remplacement
+  compris, `mobility` ne retient jamais de renfo pur, sur 200 générations
 - fraîcheur, un exercice réalisé hier est retenu significativement moins souvent qu'un
   exercice réalisé il y a un mois, sur 500 tirages
 - couverture, huit zones demandées avec un budget large donnent au moins un exercice par

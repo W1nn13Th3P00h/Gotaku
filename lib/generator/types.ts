@@ -2,6 +2,7 @@ import type {
   BodyPosition,
   EquipmentCode,
   ExerciseType,
+  SessionGoal,
   SymmetryType,
   ZoneCode,
 } from '@/lib/referentials'
@@ -23,6 +24,8 @@ export type Exercise = {
   id: ExerciseId
   slug: string
   type: ExerciseType
+  /** Renforcement musculaire, indépendant du type. */
+  is_strength: boolean
   position: BodyPosition
   symmetry: SymmetryType
   zones: ZoneCode[]
@@ -39,6 +42,8 @@ export type GeneratorInput = {
   targetDurationS: number
   zones: ZoneCode[]
   equipment: EquipmentCode[]
+  /** Absent : `mixed`, aucune contrainte. */
+  goal?: SessionGoal
   excludedTypes?: ExerciseType[]
   requiredTypes?: ExerciseType[]
   maxIntensity?: 1 | 2 | 3

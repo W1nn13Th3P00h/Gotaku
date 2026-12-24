@@ -521,6 +521,7 @@
     "slug": "air-squat",
     "name": "Squat à vide",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "symmetric",
     "zones": [
@@ -589,6 +590,7 @@
     "slug": "alternating-calf-activation",
     "name": "Activation alternée des mollets",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "symmetric",
     "zones": [
@@ -633,6 +635,7 @@
     "slug": "alternating-eccentric-calf-activation",
     "name": "Activation excentrique alternée des mollets",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "symmetric",
     "zones": [
@@ -1079,6 +1082,7 @@
     "slug": "backward-lunges",
     "name": "Fentes arrière",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "symmetric",
     "zones": [
@@ -1146,9 +1150,36 @@
     ]
   },
   {
+    "slug": "banded-ankle-eversion",
+    "name": "Éversion de cheville à l'élastique",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "seated",
+    "symmetry": "asymmetric",
+    "zones": [
+      "ankles",
+      "feet"
+    ],
+    "primary_zone": "ankles",
+    "equipment": [
+      "band"
+    ],
+    "intensity": 1,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "Assis jambe tendue, élastique autour de l'avant-pied, fixé du côté de l'autre pied.",
+      "Tourne la plante du pied vers l'extérieur contre la résistance.",
+      "Reviens lentement, sans laisser l'élastique te ramener.",
+      "Seule la cheville bouge, le genou et la hanche restent fixes."
+    ]
+  },
+  {
     "slug": "banded-ankle-extensions",
     "name": "Extensions de cheville à l'élastique",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "seated",
     "symmetry": "asymmetric",
     "zones": [
@@ -1197,6 +1228,7 @@
     "slug": "banded-deadlift",
     "name": "Soulevé de terre à l'élastique",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "symmetric",
     "zones": [
@@ -1271,6 +1303,7 @@
     "slug": "banded-hamstring-curls",
     "name": "Curls ischios à l'élastique",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "prone",
     "symmetry": "asymmetric",
     "zones": [
@@ -1480,6 +1513,33 @@
       "Debout de profil, élastique ancré à hauteur de poitrine, mains jointes dessus.",
       "Tourne le buste à l'opposé de l'ancrage, bras tendus, puis reviens contrôlé.",
       "Les hanches restent stables, la rotation vient du tronc."
+    ]
+  },
+  {
+    "slug": "banded-row",
+    "name": "Tirage dos à l'élastique",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "seated",
+    "symmetry": "symmetric",
+    "zones": [
+      "lats",
+      "traps",
+      "biceps"
+    ],
+    "primary_zone": "lats",
+    "equipment": [
+      "band"
+    ],
+    "intensity": 2,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "Assis jambes devant toi, genoux légèrement fléchis, élastique calé autour des deux pieds.",
+      "Dos droit, tire les mains vers le bas des côtes en serrant les omoplates.",
+      "Reviens lentement bras tendus, en gardant l'élastique en tension.",
+      "Le buste reste immobile, les épaules loin des oreilles."
     ]
   },
   {
@@ -1823,6 +1883,7 @@
     "slug": "bear-crawl",
     "name": "Marche de l'ours",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "quadruped",
     "symmetry": "symmetric",
     "zones": [
@@ -1840,6 +1901,31 @@
       "À quatre pattes, genoux décollés de quelques centimètres, appui sur la pointe des pieds, dos plat.",
       "Avance main et pied opposés en gardant le bassin stable.",
       "Ne laisse pas les hanches osciller latéralement."
+    ]
+  },
+  {
+    "slug": "bent-knee-calf-raise",
+    "name": "Montées de mollet genoux fléchis",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "standing",
+    "symmetry": "symmetric",
+    "zones": [
+      "calves",
+      "post_shins",
+      "ankles"
+    ],
+    "primary_zone": "calves",
+    "equipment": [],
+    "intensity": 2,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "Debout, mains en appui léger sur un mur, genoux fléchis d'environ quarante-cinq degrés.",
+      "Monte sur la pointe des pieds, appui sur le gros orteil, sans tendre les genoux.",
+      "Marque un temps en haut, puis redescends lentement.",
+      "La flexion des genoux reste la même du début à la fin, pour cibler le soléaire."
     ]
   },
   {
@@ -2025,9 +2111,37 @@
     ]
   },
   {
+    "slug": "bulgarian-split-squat",
+    "name": "Bulgarian split squat",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "standing",
+    "symmetry": "asymmetric",
+    "zones": [
+      "quads",
+      "glutes",
+      "adductors"
+    ],
+    "primary_zone": "quads",
+    "equipment": [
+      "box"
+    ],
+    "intensity": 3,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "Dos à la box, dessus du pied arrière posé dessus, pied avant loin devant, écarté largeur de hanches.",
+      "Descends à la verticale jusqu'à approcher la cuisse avant de l'horizontale.",
+      "Remonte en poussant dans le pied avant, la jambe arrière ne sert qu'à l'équilibre.",
+      "Buste légèrement incliné, genou dans l'axe du pied."
+    ]
+  },
+  {
     "slug": "burpees",
     "name": "Burpees",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "symmetric",
     "zones": [
@@ -2212,6 +2326,7 @@
     "slug": "cossack-squat",
     "name": "Squat cosaque",
     "type": "active_stretch",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "symmetric",
     "zones": [
@@ -2386,6 +2501,32 @@
     ]
   },
   {
+    "slug": "diamond-push-up",
+    "name": "Pompes diamant",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "prone",
+    "symmetry": "symmetric",
+    "zones": [
+      "triceps",
+      "pecs",
+      "shoulders"
+    ],
+    "primary_zone": "triceps",
+    "equipment": [],
+    "intensity": 3,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "En planche haute, mains sous la poitrine, pouces et index joints en losange.",
+      "Descends en contrôle, coudes proches des côtes.",
+      "Remonte en tendant les bras, corps aligné et bassin stable.",
+      "Pose les genoux si tes coudes s'écartent."
+    ],
+    "contraindications": "À éviter en cas de douleur au poignet ou au coude."
+  },
+  {
     "slug": "double-external-shoulder-band-rotations",
     "name": "Double rotation externe à l'élastique",
     "type": "muscle_activation",
@@ -2481,6 +2622,7 @@
     "slug": "eccentric-hamstrings",
     "name": "Ischios en excentrique",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "quadruped",
     "symmetry": "symmetric",
     "zones": [
@@ -2639,6 +2781,7 @@
     "slug": "forward-lunges",
     "name": "Fentes avant",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "symmetric",
     "zones": [
@@ -2677,6 +2820,31 @@
       "À quatre pattes, une main sous le buste, paume vers le haut.",
       "Glisse le bras vers le côté opposé puis ouvre-le vers le plafond.",
       "Suis la main du regard, les hanches restent à l'aplomb des genoux."
+    ]
+  },
+  {
+    "slug": "front-plank",
+    "name": "Planche",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "prone",
+    "symmetry": "symmetric",
+    "zones": [
+      "abs",
+      "obliques",
+      "shoulders"
+    ],
+    "primary_zone": "abs",
+    "equipment": [],
+    "intensity": 2,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "En appui sur les avant-bras et la pointe des pieds, coudes sous les épaules.",
+      "Aligne tête, bassin et talons, abdominaux et fessiers serrés.",
+      "Tiens la position en respirant normalement.",
+      "Pose les genoux dès que le bas du dos se creuse."
     ]
   },
   {
@@ -2753,6 +2921,7 @@
     "slug": "glute-activation",
     "name": "Activation des fessiers",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "supine",
     "symmetry": "symmetric",
     "zones": [
@@ -2775,6 +2944,7 @@
     "slug": "glute-bridge-on-heels",
     "name": "Pont fessier sur les talons",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "supine",
     "symmetry": "symmetric",
     "zones": [
@@ -2845,6 +3015,7 @@
     "slug": "good-morning",
     "name": "Good morning",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "symmetric",
     "zones": [
@@ -2867,6 +3038,7 @@
     "slug": "good-morning-with-band",
     "name": "Good morning à l'élastique",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "symmetric",
     "zones": [
@@ -3071,6 +3243,7 @@
     "slug": "hamstrings-activation",
     "name": "Activation des ischios",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "supine",
     "symmetry": "symmetric",
     "zones": [
@@ -3854,6 +4027,32 @@
     ]
   },
   {
+    "slug": "jumping-lunges",
+    "name": "Fentes sautées",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "standing",
+    "symmetry": "symmetric",
+    "zones": [
+      "quads",
+      "glutes",
+      "calves"
+    ],
+    "primary_zone": "quads",
+    "equipment": [],
+    "intensity": 3,
+    "duration_target_s": 30,
+    "duration_min_s": 20,
+    "duration_max_s": 45,
+    "instructions": [
+      "Départ en fente, genou arrière proche du sol, buste droit et gainé.",
+      "Saute à la verticale et inverse les jambes en l'air.",
+      "Amortis en souplesse sur l'avant du pied, genou dans l'axe, puis enchaîne.",
+      "Si la réception devient bruyante ou instable, passe aux fentes sans saut."
+    ],
+    "contraindications": "À éviter en cas de douleur au genou, à la cheville ou au tendon d'Achille."
+  },
+  {
     "slug": "kang-squat",
     "name": "Kang squat",
     "type": "active_stretch",
@@ -4378,6 +4577,7 @@
     "slug": "mountain-climbers",
     "name": "Grimpeur",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "quadruped",
     "symmetry": "symmetric",
     "zones": [
@@ -4610,6 +4810,7 @@
     "slug": "pause-wall-squat",
     "name": "Squat au mur tenu",
     "type": "passive_stretch",
+    "is_strength": true,
     "position": "wall",
     "symmetry": "symmetric",
     "zones": [
@@ -4797,6 +4998,7 @@
     "slug": "pistol-activation",
     "name": "Activation du pistol",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "asymmetric",
     "zones": [
@@ -4820,6 +5022,7 @@
     "slug": "plank-toe-taps",
     "name": "Planche avec touches de pointes",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "quadruped",
     "symmetry": "symmetric",
     "zones": [
@@ -5139,6 +5342,32 @@
       "Sur le ventre, balle placée entre le nombril et l'os iliaque.",
       "Laisse le poids descendre progressivement et respire profondément.",
       "Reste latéral à la ligne médiane, arrête si tu sens une pulsation."
+    ]
+  },
+  {
+    "slug": "push-up",
+    "name": "Pompes",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "prone",
+    "symmetry": "symmetric",
+    "zones": [
+      "pecs",
+      "triceps",
+      "shoulders",
+      "abs"
+    ],
+    "primary_zone": "pecs",
+    "equipment": [],
+    "intensity": 2,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "En planche haute, mains un peu plus larges que les épaules, corps aligné de la tête aux talons.",
+      "Descends la poitrine près du sol, coudes à environ quarante-cinq degrés du buste.",
+      "Repousse le sol en gardant abdominaux et fessiers serrés.",
+      "Pose les genoux si le bassin s'affaisse."
     ]
   },
   {
@@ -5878,6 +6107,7 @@
     "slug": "side-plank-rotations",
     "name": "Rotations en planche latérale",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "side_lying",
     "symmetry": "asymmetric",
     "zones": [
@@ -5919,9 +6149,37 @@
     ]
   },
   {
+    "slug": "single-arm-row",
+    "name": "Tirage bûcheron",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "standing",
+    "symmetry": "asymmetric",
+    "zones": [
+      "lats",
+      "traps",
+      "biceps"
+    ],
+    "primary_zone": "lats",
+    "equipment": [
+      "weight"
+    ],
+    "intensity": 2,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "En fente avant, buste incliné, une main en appui sur la cuisse avant, charge dans l'autre main.",
+      "Dos plat, tire la charge vers la hanche en ramenant l'omoplate, coude proche du corps.",
+      "Redescends lentement jusqu'au bras tendu.",
+      "Ne tourne pas le buste et ne prends pas d'élan."
+    ]
+  },
+  {
     "slug": "single-leg-balance",
     "name": "Équilibre unipodal",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "asymmetric",
     "zones": [
@@ -5941,6 +6199,84 @@
       "Tiens la position en gardant le bassin horizontal.",
       "Ferme les yeux pour intensifier une fois la position stable."
     ]
+  },
+  {
+    "slug": "single-leg-deadlift",
+    "name": "Soulevé de terre sur une jambe",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "standing",
+    "symmetry": "asymmetric",
+    "zones": [
+      "hamstrings",
+      "glutes",
+      "ankles"
+    ],
+    "primary_zone": "hamstrings",
+    "equipment": [],
+    "intensity": 2,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "Debout sur une jambe, genou légèrement fléchi, dos plat.",
+      "Bascule le buste vers l'avant depuis la hanche pendant que la jambe libre s'allonge derrière.",
+      "Descends tant que le bassin reste face au sol, puis remonte en serrant le fessier.",
+      "Garde un doigt sur un mur si l'équilibre lâche."
+    ]
+  },
+  {
+    "slug": "single-leg-glute-bridge",
+    "name": "Pont fessier sur une jambe",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "supine",
+    "symmetry": "asymmetric",
+    "zones": [
+      "glutes",
+      "hamstrings",
+      "lumbar"
+    ],
+    "primary_zone": "glutes",
+    "equipment": [],
+    "intensity": 2,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "Sur le dos, un pied à plat près des fessiers, l'autre jambe tendue ou genou ramené vers la poitrine.",
+      "Pousse dans le talon d'appui pour monter le bassin jusqu'à aligner épaules, hanche et genou.",
+      "Serre le fessier en haut, puis redescends lentement sans poser complètement.",
+      "Garde le bassin horizontal, sans cambrer."
+    ]
+  },
+  {
+    "slug": "skater-jumps",
+    "name": "Patineur",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "standing",
+    "symmetry": "symmetric",
+    "zones": [
+      "glutes",
+      "quads",
+      "adductors",
+      "it_bands",
+      "ankles"
+    ],
+    "primary_zone": "glutes",
+    "equipment": [],
+    "intensity": 3,
+    "duration_target_s": 30,
+    "duration_min_s": 20,
+    "duration_max_s": 45,
+    "instructions": [
+      "En appui sur une jambe légèrement fléchie, buste penché vers l'avant, dos plat.",
+      "Bondis latéralement et réceptionne-toi sur l'autre jambe, le pied libre passe derrière.",
+      "Stabilise le genou au-dessus du pied, puis repars de l'autre côté.",
+      "Cherche d'abord une réception propre, ensuite l'amplitude et le rythme."
+    ],
+    "contraindications": "À éviter en cas de douleur au genou, à la cheville ou au tendon d'Achille."
   },
   {
     "slug": "specific-lower-back-roll",
@@ -5987,6 +6323,58 @@
       "Descends le bassin et laisse la hanche s'ouvrir.",
       "Reviens en planche et alterne."
     ]
+  },
+  {
+    "slug": "spiderman-push-up",
+    "name": "Pompes spiderman",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "prone",
+    "symmetry": "symmetric",
+    "zones": [
+      "pecs",
+      "obliques",
+      "triceps",
+      "hip_flexors"
+    ],
+    "primary_zone": "pecs",
+    "equipment": [],
+    "intensity": 3,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "En planche haute, mains un peu plus larges que les épaules, corps gainé.",
+      "Pendant la descente, amène un genou vers le coude du même côté, pied décollé.",
+      "Repose le pied en remontant, puis change de côté à la pompe suivante.",
+      "Le bassin reste bas et face au sol."
+    ]
+  },
+  {
+    "slug": "squat-jump",
+    "name": "Squat sauté",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "standing",
+    "symmetry": "symmetric",
+    "zones": [
+      "quads",
+      "glutes",
+      "calves"
+    ],
+    "primary_zone": "quads",
+    "equipment": [],
+    "intensity": 3,
+    "duration_target_s": 30,
+    "duration_min_s": 20,
+    "duration_max_s": 45,
+    "instructions": [
+      "Pieds largeur d'épaules, descends en squat, dos plat et talons au sol.",
+      "Saute le plus haut possible en poussant dans tout le pied, bras lancés vers le haut.",
+      "Amortis en fléchissant hanches et genoux, puis enchaîne.",
+      "Les genoux restent dans l'axe des pieds, à l'impulsion comme à la réception."
+    ],
+    "contraindications": "À éviter en cas de douleur au genou, à la cheville ou au tendon d'Achille."
   },
   {
     "slug": "squat-on-ball",
@@ -6060,6 +6448,7 @@
     "slug": "squat-with-plate",
     "name": "Squat avec charge",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "symmetric",
     "zones": [
@@ -6217,6 +6606,7 @@
     "slug": "step-down",
     "name": "Descente de marche",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "standing",
     "symmetry": "asymmetric",
     "zones": [
@@ -6235,6 +6625,32 @@
       "Debout sur une box, pied d'appui bien à plat sur le bord, un pied dans le vide.",
       "Descends lentement en fléchissant la jambe d'appui jusqu'à effleurer le sol.",
       "Contrôle la descente, le genou reste dans l'axe du pied."
+    ]
+  },
+  {
+    "slug": "step-up",
+    "name": "Montées sur box",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "standing",
+    "symmetry": "asymmetric",
+    "zones": [
+      "quads",
+      "glutes"
+    ],
+    "primary_zone": "quads",
+    "equipment": [
+      "box"
+    ],
+    "intensity": 2,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "Face à la box, un pied posé entièrement dessus.",
+      "Monte en poussant dans ce pied, jusqu'à tendre la hanche.",
+      "Redescends lentement, sans te laisser tomber.",
+      "La jambe au sol ne donne pas d'élan, le genou d'appui reste dans l'axe du pied."
     ]
   },
   {
@@ -6559,6 +6975,7 @@
     "slug": "the-bird",
     "name": "L'oiseau",
     "type": "muscle_activation",
+    "is_strength": true,
     "position": "quadruped",
     "symmetry": "asymmetric",
     "zones": [
@@ -7401,6 +7818,30 @@
     ]
   },
   {
+    "slug": "wall-tibialis-raise",
+    "name": "Relevés de pointes dos au mur",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "wall",
+    "symmetry": "symmetric",
+    "zones": [
+      "shins",
+      "ankles"
+    ],
+    "primary_zone": "shins",
+    "equipment": [],
+    "intensity": 1,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "Dos et fessiers contre le mur, jambes tendues, talons à un ou deux pieds du mur.",
+      "Relève les pointes de pied vers les tibias, en appui sur les talons.",
+      "Redescends lentement, sans laisser claquer les pieds.",
+      "Éloigne les talons du mur pour durcir l'exercice."
+    ]
+  },
+  {
     "slug": "wall-triceps-stretch",
     "name": "Triceps au mur",
     "type": "passive_stretch",
@@ -7536,6 +7977,34 @@
       "Descends en fléchissant les genoux pour ouvrir l'avant des épaules.",
       "Garde les mains en place, les talons au sol et les côtes basses."
     ]
+  },
+  {
+    "slug": "weighted-deadlift",
+    "name": "Soulevé de terre avec charge",
+    "type": "muscle_activation",
+    "is_strength": true,
+    "position": "standing",
+    "symmetry": "symmetric",
+    "zones": [
+      "hamstrings",
+      "glutes",
+      "lumbar"
+    ],
+    "primary_zone": "hamstrings",
+    "equipment": [
+      "weight"
+    ],
+    "intensity": 3,
+    "duration_target_s": 45,
+    "duration_min_s": 30,
+    "duration_max_s": 60,
+    "instructions": [
+      "Pieds largeur de hanches, charge au sol entre les pieds, dos plat.",
+      "Recule les hanches, genoux légèrement fléchis, saisis la charge et gaine-toi.",
+      "Pousse dans le sol et tends les hanches, charge proche des jambes.",
+      "Redescends en reculant les hanches, sans jamais arrondir le dos."
+    ],
+    "contraindications": "À éviter en cas de douleur lombaire aiguë."
   },
   {
     "slug": "wide-hip-opener",

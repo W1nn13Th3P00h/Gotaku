@@ -37,7 +37,10 @@ banque et à l'historique. Rien d'autre.
 
 ### Générateur
 
-Trois entrées obligatoires et trois options.
+Quatre entrées obligatoires et trois options.
+
+Objectif, choix unique : Mobilité (par défaut, sans renfo pur), Renfo (uniquement les
+exercices marqués renfo), Mixte (toute la banque).
 
 Durée cible, par presets tappables : 5, 10, 15, 20, 30, 45 minutes.
 
@@ -97,8 +100,8 @@ fraîcheur. Elle est reprenable depuis l'accueil le jour même.
 
 ### Banque
 
-Recherche texte sur le nom, filtres par zone, type et matériel. Ce sont les trois seuls
-axes exposés dans l'interface.
+Recherche texte sur le nom, filtres par zone, type, matériel et renfo. Ce sont les seuls
+axes exposés dans l'interface. Un exercice de renfo porte un badge « Renfo ».
 
 Fiche exercice en lecture seule : nom, type, zones travaillées avec la zone primaire mise
 en évidence, matériel requis, durée cible, instructions, contre-indications, date de

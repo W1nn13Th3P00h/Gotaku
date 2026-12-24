@@ -37,6 +37,9 @@ export const exerciseInputSchema = z
 
     type: enumOf(EXERCISE_TYPES),
 
+    /** Renforcement, indépendant du type : un étirement peut aussi être du renfo. */
+    is_strength: z.boolean().default(false),
+
     /** Champ interne, consommé par le générateur pour l'ordonnancement. */
     position: enumOf(BODY_POSITIONS),
 

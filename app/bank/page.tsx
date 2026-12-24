@@ -16,6 +16,7 @@ import type { EquipmentCode, ExerciseType, ZoneCode } from '@/lib/referentials'
 import { createClient } from '@/lib/supabase/server'
 
 import { buttonClasses } from '@/components/ui/button'
+import { Chip } from '@/components/ui/chip'
 import { CardList, CardListItem, EmptyState } from '@/components/ui/card'
 import { Field, inputClasses, selectClasses } from '@/components/ui/field'
 import { BackLink, Page, PageHeader } from '@/components/ui/page'
@@ -45,7 +46,7 @@ function parseFilters(raw: RawSearchParams): BankFilters {
       ? (raw.equipment as EquipmentCode)
       : undefined
 
-  return { search: search || undefined, zone, type, equipment }
+  return { search: search || undefined, zone, type, equipment, strength: raw.strength === '1' }
 }
 
 export default async function BankPage({
@@ -58,12 +59,15 @@ export default async function BankPage({
   const supabase = await createClient()
   const exercises = await listExercises(supabase, filters)
 
-  const hasActiveFilters = Boolean(filters.search || filters.zone || filters.type || filters.equipment)
+  const hasActiveFilters = Boolean(
+    filters.search || filters.zone || filters.type || filters.equipment || filters.strength,
+  )
 
   const activeFilterLabels = [
     filters.zone ? zoneLabel(filters.zone) : null,
     filters.type ? EXERCISE_TYPE_LABELS[filters.type] : null,
     filters.equipment ? equipmentLabel(filters.equipment) : null,
+    filters.strength ? 'Renfo' : null,
   ].filter((label): label is string => label !== null)
 
   return (
@@ -157,6 +161,17 @@ export default async function BankPage({
               </select>
             </Field>
 
+            <label className="flex min-h-11 items-center gap-3 text-sm">
+              <input
+                type="checkbox"
+                name="strength"
+                value="1"
+                defaultChecked={filters.strength}
+                className="h-5 w-5 accent-accent"
+              />
+              Renfo uniquement
+            </label>
+
             <div className="flex gap-2">
               <button type="submit" className={buttonClasses({ variant: 'primary', block: true })}>
                 Appliquer
@@ -190,7 +205,10 @@ export default async function BankPage({
                   className="flex flex-1 items-center justify-between gap-4"
                 >
                   <div>
-                    <p className="font-medium">{exercise.name}</p>
+                    <p className="flex flex-wrap items-center gap-2 font-medium">
+                      {exercise.name}
+                      {exercise.isStrength ? <Chip>Renfo</Chip> : null}
+                    </p>
                     <p className="text-sm text-muted">
                       {EXERCISE_TYPE_LABELS[exercise.type]} · {zoneLabel(exercise.primaryZone)}
                       {exercise.equipment.length > 0

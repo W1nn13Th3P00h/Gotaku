@@ -18,6 +18,7 @@ describe('mapExerciseRow', () => {
     slug: 'couch-stretch',
     name: 'Couch stretch',
     type: 'passive_stretch',
+    is_strength: true,
     duration_target_s: 90,
     exercise_zones: [
       { zone_code: 'hip_flexors', is_primary: true },
@@ -37,6 +38,7 @@ describe('mapExerciseRow', () => {
   it('retient la zone primaire et la liste complète des zones', () => {
     const summary = mapExerciseRow(rawRow)
     expect(summary.primaryZone).toBe('hip_flexors')
+    expect(summary.isStrength).toBe(true)
     expect(summary.zones).toEqual(['hip_flexors', 'quads'])
   })
 

@@ -60,7 +60,8 @@ La banque d'exercices n'est jamais saisie via un formulaire. Source de vérité 
 de façon idempotente sur le `slug`. Un exercice non conforme au schéma fait échouer le
 seed entier, sans écriture partielle.
 
-Trois axes seulement sont exposés dans l'interface : zones, type, matériel. `position`,
+Quatre axes seulement sont exposés dans l'interface : zones, type, matériel et objectif
+(mobilité, renfo, mixte), ce dernier porté par le marqueur `is_strength`. `position`
 et `intensity` sont des champs internes, obligatoires à la saisie et consommés par le
 générateur, mais jamais affichés, jamais filtrables et jamais paramétrables par
 l'utilisateur.

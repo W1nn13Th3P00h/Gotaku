@@ -33,6 +33,12 @@ describe('exerciseInputSchema', () => {
     expect(parsed.equipment).toEqual([])
   })
 
+  it('marque renfo absent : faux par défaut, valeur non booléenne refusée', () => {
+    expect(exerciseInputSchema.parse(valid).is_strength).toBe(false)
+    expect(exerciseInputSchema.parse(withOverride({ is_strength: true })).is_strength).toBe(true)
+    expect(exerciseInputSchema.safeParse(withOverride({ is_strength: 'oui' })).success).toBe(false)
+  })
+
   it('refuse une clé inconnue', () => {
     expect(exerciseInputSchema.safeParse(withOverride({ difficulty: 2 })).success).toBe(false)
   })

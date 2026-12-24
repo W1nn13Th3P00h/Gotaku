@@ -29,6 +29,7 @@ import {
   PRACTICES,
   REGIONS,
   regionOfZone,
+  SESSION_GOALS,
   zoneLabel,
   zonesByRegion,
   type EquipmentCode,
@@ -36,6 +37,7 @@ import {
   type MobilityFocusCode,
   type PracticeCode,
   type RegionCode,
+  type SessionGoal,
   type ZoneCode,
 } from '@/lib/referentials'
 
@@ -82,13 +84,17 @@ function randomSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0] ?? 0
 }
 
-function failureMessage(detail: FailureDetail): string {
+function failureMessage(detail: FailureDetail, goal: SessionGoal): string {
   switch (detail.reason) {
     case 'EMPTY_CATALOG':
       return detail.message
     case 'BUDGET_TOO_SMALL':
       return `Durée trop courte : le plus petit exercice possible demande déjà ${Math.ceil(detail.minViableDurationS / 60)} min. Choisis une durée plus longue.`
     case 'ZONES_UNSERVABLE':
+      // Certaines zones n'ont aucun exercice de renfo : allonger la durée n'y changerait rien.
+      if (goal === 'strength') {
+        return `Pas assez d’exercices de renfo ou de temps pour couvrir : ${detail.droppedZones.map(zoneLabel).join(', ')}. Retire ces zones, élargis le matériel ou augmente la durée.`
+      }
       return `Trop de zones pour la durée choisie : ${detail.droppedZones.map(zoneLabel).join(', ')} ne pourrai${detail.droppedZones.length > 1 ? 'en' : ''}t pas être couverte${detail.droppedZones.length > 1 ? 's' : ''}. Réduis les zones ou augmente la durée.`
   }
 }
@@ -202,6 +208,7 @@ export function GeneratorScreen({
   // sélection manuelle comme avant ces réglages si `personalizedZones` est vide.
   const [zones, setZones] = useState<ZoneCode[]>(() => personalizedZones)
   const [equipment, setEquipment] = useState<EquipmentCode[]>(availableEquipment)
+  const [goal, setGoal] = useState<SessionGoal>('mobility')
   const [excludedType, setExcludedType] = useState<ExerciseType | ''>('')
   const [requiredType, setRequiredType] = useState<ExerciseType | ''>('')
   const [maxIntensity, setMaxIntensity] = useState<1 | 2 | 3 | ''>('')
@@ -280,6 +287,7 @@ export function GeneratorScreen({
       targetDurationS: targetDurationMin * 60,
       zones,
       equipment,
+      goal,
       excludedTypes: excludedType ? [excludedType] : undefined,
       requiredTypes: requiredType ? [requiredType] : undefined,
       maxIntensity: maxIntensity || undefined,
@@ -394,6 +402,7 @@ export function GeneratorScreen({
       catalog,
       availableEquipment: equipment,
       requestedZones: zones,
+      goal: view.input.goal,
       sessionTargetDurationS: targetDurationMin * 60,
       context: { now: new Date(), lastPerformed: lastPerformedMap, zoneVolume30d: zoneVolumeMap, seed: randomSeed() },
     })
@@ -432,7 +441,7 @@ export function GeneratorScreen({
     const suggestion = suggestRecovery(view.detail, currentInput(), DURATION_PRESETS_MIN)
     return (
       <Page layout="centered">
-        <PageHeader title="Séance impossible" subtitle={failureMessage(view.detail)} />
+        <PageHeader title="Séance impossible" subtitle={failureMessage(view.detail, goal)} />
         {suggestion !== null ? (
           <Button variant="primary" size="lg" block onClick={() => onRecover(suggestion)}>
             {recoveryLabel(view.detail, suggestion)}
@@ -616,6 +625,16 @@ export function GeneratorScreen({
       </div>
 
       <div className="mt-6 flex flex-col gap-8">
+        <Section title="Objectif">
+          <div className="flex flex-wrap gap-2">
+            {SESSION_GOALS.map(({ code, label }) => (
+              <ToggleChip key={code} selected={goal === code} onClick={() => setGoal(code)}>
+                {label}
+              </ToggleChip>
+            ))}
+          </div>
+        </Section>
+
         <Section title="Durée">
           <div className="flex flex-wrap gap-2">
             {DURATION_PRESETS_MIN.map((min) => (
