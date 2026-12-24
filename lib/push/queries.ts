@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { isValidTimezone } from '@/lib/reminders/due'
+
 /**
  * Lecture/écriture des rappels — voir `specs/006-multiple-reminders/contracts/
  * reminders-queries.md`. Plusieurs rappels par utilisateur, chacun indépendant ; la
@@ -60,7 +62,7 @@ export type ReminderInput = {
   active: boolean
 }
 
-export type SaveReminderResult = { ok: true; id: string } | { ok: false; reason: 'NO_WEEKDAY' }
+export type SaveReminderResult = { ok: true; id: string } | { ok: false; reason: 'NO_WEEKDAY' | 'INVALID_TIMEZONE' }
 
 function toPayload(input: ReminderInput) {
   return {
@@ -78,6 +80,9 @@ export async function createReminder(
 ): Promise<SaveReminderResult> {
   if (input.active && input.weekdays.length === 0) {
     return { ok: false, reason: 'NO_WEEKDAY' }
+  }
+  if (!isValidTimezone(input.timezone)) {
+    return { ok: false, reason: 'INVALID_TIMEZONE' }
   }
 
   const {
@@ -108,6 +113,9 @@ export async function updateReminder(
 ): Promise<SaveReminderResult> {
   if (input.active && input.weekdays.length === 0) {
     return { ok: false, reason: 'NO_WEEKDAY' }
+  }
+  if (!isValidTimezone(input.timezone)) {
+    return { ok: false, reason: 'INVALID_TIMEZONE' }
   }
 
   const { error } = await supabase.from('reminders').update(toPayload(input)).eq('id', id)

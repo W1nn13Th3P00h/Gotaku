@@ -23,7 +23,7 @@ Hors périmètre, et à ne pas anticiper dans le code :
 - progression, niveaux, charges, comptage de répétitions
 - visuels, photos, vidéos, illustrations animées
 - body map cliquable, la sélection des zones se fait en liste groupée par région
-- multi-utilisateur, partage, export social
+- inscription publique, rôles, administration, partage entre comptes, export social
 - apprentissage des préférences, recommandation adaptative
 - séance structurée en phases explicites, la séance reste une liste plate ordonnée
 
@@ -33,7 +33,8 @@ Hors périmètre, et à ne pas anticiper dans le code :
 
 Point d'entrée unique. Un bouton de génération dominant, l'heure du prochain rappel, la
 date et la durée de la dernière séance, l'accès aux modèles sauvegardés, l'accès à la
-banque et à l'historique. Rien d'autre.
+banque et à l'historique. Tant que le compte n'a enregistré aucun réglage, une carte invite
+à régler son matériel et ses pratiques. Rien d'autre.
 
 ### Générateur
 
@@ -129,9 +130,13 @@ Rappels : plusieurs possibles, chacun avec sa propre heure locale, ses propres j
 de la semaine et sa propre activation.
 
 État des notifications, avec écran d'installation expliquant l'ajout à l'écran d'accueil,
-puis bouton d'activation des notifications déclenchant la demande de permission.
+puis bouton d'activation des notifications déclenchant la demande de permission. L'état
+affiché est celui du compte connecté sur cet appareil, pas la seule permission système.
 
-Timezone, détectée automatiquement, modifiable.
+Timezone, détectée automatiquement, modifiable dans une liste fermée.
+
+Compte : adresse connectée, changement de mot de passe avec saisie de l'actuel,
+déconnexion. La déconnexion ne concerne que l'appareil et le désabonne des notifications.
 
 ## Rappel push
 

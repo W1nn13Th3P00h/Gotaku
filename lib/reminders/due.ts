@@ -42,6 +42,20 @@ const WEEKDAY_NAMES = [
   'Sunday',
 ] as const
 
+/**
+ * `Intl` lève une `RangeError` sur une timezone inconnue. À vérifier avant tout
+ * calcul : l'envoi traite les rappels de tous les comptes dans la même boucle.
+ */
+export function isValidTimezone(timezone: string): boolean {
+  if (!timezone) return false
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: timezone })
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function parseTimeLocalToMinutes(timeLocal: string): number {
   const [hourStr, minuteStr] = timeLocal.split(':')
   return Number(hourStr) * 60 + Number(minuteStr)
@@ -85,6 +99,7 @@ export function selectDueReminders(reminders: Reminder[], ctx: DueContext): Remi
     if (!reminder.active) return false
     if (ctx.alreadySentReminderIds.has(reminder.id)) return false
     if (ctx.completedTodayUserIds.has(reminder.userId)) return false
+    if (!isValidTimezone(reminder.timezone)) return false
 
     const { weekday, minutesSinceMidnight } = localWeekdayAndMinutes(ctx.nowUtc, reminder.timezone)
     if (!reminder.weekdays.includes(weekday)) return false

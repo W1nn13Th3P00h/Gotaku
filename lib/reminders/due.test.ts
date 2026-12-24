@@ -29,6 +29,11 @@ function ctx(overrides: Partial<DueContext> = {}): DueContext {
 }
 
 describe('selectDueReminders', () => {
+  it("écarte une timezone invalide sans bloquer les rappels des autres comptes", () => {
+    const broken = reminder({ id: 'broken', userId: 'user-2', timezone: 'Europe/Pariss' })
+    expect(selectDueReminders([broken, reminder()], ctx())).toEqual([reminder()])
+  })
+
   it("retient un rappel dont l'heure et le jour, en UTC, correspondent au moment présent", () => {
     const result = selectDueReminders([reminder()], ctx())
     expect(result).toEqual([reminder()])

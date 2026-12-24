@@ -7,6 +7,7 @@ import { formatDurationShort } from '@/lib/format'
 import { getReminders } from '@/lib/push/queries'
 import { nextReminderLabel } from '@/lib/reminders/next'
 import { getLastCompletedSession, getResumableSessionsToday } from '@/lib/sessions/queries'
+import { hasSettings } from '@/lib/settings/queries'
 import { createClient } from '@/lib/supabase/server'
 
 // Séances reprenables, dernière séance et rappel dépendent de l'utilisateur
@@ -37,10 +38,11 @@ function formatSessionDate(iso: string): string {
  */
 export default async function Home() {
   const supabase = await createClient()
-  const [resumableSessions, lastSession, reminders] = await Promise.all([
+  const [resumableSessions, lastSession, reminders, settingsDone] = await Promise.all([
     getResumableSessionsToday(supabase),
     getLastCompletedSession(supabase),
     getReminders(supabase),
+    hasSettings(supabase),
   ])
 
   const nextReminder = nextReminderLabel(reminders, new Date())
@@ -81,6 +83,22 @@ export default async function Home() {
       >
         Générer une séance
       </Link>
+
+      {/* Premier usage d'un compte : disparaît dès le premier réglage enregistré. */}
+      {!settingsDone ? (
+        <Card className="text-sm">
+          <p className="font-medium">Règle ton matériel et tes pratiques</p>
+          <p className="mt-2 text-muted">
+            Sans réglage, les séances sont générées sans matériel et sans zones présélectionnées.
+          </p>
+          <Link
+            href="/settings"
+            className={buttonClasses({ block: true, className: 'mt-4' })}
+          >
+            Ouvrir les réglages
+          </Link>
+        </Card>
+      ) : null}
 
       {/*
         Deux repères, pas un tableau de bord : ce qui vient (le rappel) et ce
