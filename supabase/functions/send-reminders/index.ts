@@ -8,7 +8,12 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
-import { selectDueReminders, type DueContext, type Reminder } from '../../../lib/reminders/due.ts'
+import {
+  isValidTimezone,
+  selectDueReminders,
+  type DueContext,
+  type Reminder,
+} from '../../../lib/reminders/due.ts'
 import { nextSubscriptionState, type SendOutcome } from '../../../lib/reminders/failures.ts'
 
 type ReminderRow = {
@@ -89,14 +94,23 @@ async function handleRequest(): Promise<Response> {
     .eq('active', true)
   if (remindersError) throw remindersError
 
-  const reminders = ((reminderRows ?? []) as ReminderRow[]).map(toReminder)
+  // Tous les comptes passent dans cette même boucle : un rappel inexploitable est
+  // écarté et journalisé, jamais propagé, pour ne pas priver les autres du leur.
+  let failed = 0
+  const reminders = ((reminderRows ?? []) as ReminderRow[]).map(toReminder).filter((reminder) => {
+    if (isValidTimezone(reminder.timezone)) return true
+    failed++
+    console.error('send-reminders: timezone invalide', reminder.id)
+    return false
+  })
+  const readyReminders: Reminder[] = []
 
   const nowUtc = new Date()
   const alreadySentReminderIds = new Set<string>()
   const completedTodayUserIds = new Set<string>()
 
   // Calculés par rappel dans sa propre timezone (data-model.md § DueContext) :
-  // au plus un rappel réel dans ce lot, une requête par rappel est largement
+  // quelques comptes au plus, une requête par rappel est largement
   // suffisante (voir plan.md § Performance Goals).
   // Large de deux jours de part et d'autre : suffisant pour couvrir n'importe
   // quel décalage de timezone autour de `nowUtc` (± 14h maximum en réalité),
@@ -104,89 +118,100 @@ async function handleRequest(): Promise<Response> {
   const completedWindowStart = new Date(nowUtc.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString()
 
   for (const reminder of reminders) {
-    const localToday = localDateString(nowUtc, reminder.timezone)
+    try {
+      const localToday = localDateString(nowUtc, reminder.timezone)
 
-    const { data: sendRows, error: sendError } = await supabase
-      .from('reminder_sends')
-      .select('reminder_id')
-      .eq('reminder_id', reminder.id)
-      .eq('sent_on', localToday)
-      .limit(1)
-    if (sendError) throw sendError
-    if (sendRows && sendRows.length > 0) alreadySentReminderIds.add(reminder.id)
+      const { data: sendRows, error: sendError } = await supabase
+        .from('reminder_sends')
+        .select('reminder_id')
+        .eq('reminder_id', reminder.id)
+        .eq('sent_on', localToday)
+        .limit(1)
+      if (sendError) throw sendError
+      if (sendRows && sendRows.length > 0) alreadySentReminderIds.add(reminder.id)
 
-    const { data: completedRows, error: completedError } = await supabase
-      .from('sessions')
-      .select('completed_at')
-      .eq('user_id', reminder.userId)
-      .eq('status', 'completed')
-      .gte('completed_at', completedWindowStart)
-    if (completedError) throw completedError
+      const { data: completedRows, error: completedError } = await supabase
+        .from('sessions')
+        .select('completed_at')
+        .eq('user_id', reminder.userId)
+        .eq('status', 'completed')
+        .gte('completed_at', completedWindowStart)
+      if (completedError) throw completedError
 
-    const completedToday = (completedRows ?? []).some((row) => {
-      const completedAt = (row as { completed_at: string | null }).completed_at
-      return completedAt && localDateString(new Date(completedAt), reminder.timezone) === localToday
-    })
-    if (completedToday) completedTodayUserIds.add(reminder.userId)
+      const completedToday = (completedRows ?? []).some((row) => {
+        const completedAt = (row as { completed_at: string | null }).completed_at
+        return completedAt && localDateString(new Date(completedAt), reminder.timezone) === localToday
+      })
+      if (completedToday) completedTodayUserIds.add(reminder.userId)
+      readyReminders.push(reminder)
+    } catch (error) {
+      failed++
+      console.error('send-reminders: préparation', reminder.id, error)
+    }
   }
 
   const ctx: DueContext = { nowUtc, alreadySentReminderIds, completedTodayUserIds }
-  const dueReminders = selectDueReminders(reminders, ctx)
+  const dueReminders = selectDueReminders(readyReminders, ctx)
 
   let sent = 0
   let skippedAlreadyClaimed = 0
 
   for (const reminder of dueReminders) {
-    const localToday = localDateString(nowUtc, reminder.timezone)
+    try {
+      const localToday = localDateString(nowUtc, reminder.timezone)
 
-    // Réclame avant d'envoyer (research.md § Idempotence) : sous deux cycles
-    // concurrents, un seul gagne l'insertion et envoie réellement.
-    const { data: claimed, error: claimError } = await supabase
-      .from('reminder_sends')
-      .insert({ reminder_id: reminder.id, sent_on: localToday })
-      .select('reminder_id')
-    if (claimError) {
-      // Contrainte d'unicité violée : un cycle concurrent a déjà réclamé cet envoi.
-      skippedAlreadyClaimed++
-      continue
-    }
-    if (!claimed || claimed.length === 0) {
-      skippedAlreadyClaimed++
-      continue
-    }
-
-    const { data: subscriptionRows, error: subscriptionsError } = await supabase
-      .from('push_subscriptions')
-      .select('id, user_id, endpoint, p256dh, auth, failure_count')
-      .eq('user_id', reminder.userId)
-    if (subscriptionsError) throw subscriptionsError
-
-    for (const subscription of (subscriptionRows ?? []) as PushSubscriptionRow[]) {
-      const outcome = await sendToSubscription(subscription)
-      const state = nextSubscriptionState(subscription.failure_count, outcome)
-
-      if (state.action === 'delete') {
-        const { error } = await supabase.from('push_subscriptions').delete().eq('id', subscription.id)
-        if (error) throw error
-      } else if (state.action === 'increment') {
-        const { error } = await supabase
-          .from('push_subscriptions')
-          .update({ failure_count: subscription.failure_count + 1 })
-          .eq('id', subscription.id)
-        if (error) throw error
-      } else {
-        const { error } = await supabase
-          .from('push_subscriptions')
-          .update({ failure_count: 0, last_success_at: new Date().toISOString() })
-          .eq('id', subscription.id)
-        if (error) throw error
+      // Réclame avant d'envoyer (research.md § Idempotence) : sous deux cycles
+      // concurrents, un seul gagne l'insertion et envoie réellement.
+      const { data: claimed, error: claimError } = await supabase
+        .from('reminder_sends')
+        .insert({ reminder_id: reminder.id, sent_on: localToday })
+        .select('reminder_id')
+      if (claimError) {
+        // Contrainte d'unicité violée : un cycle concurrent a déjà réclamé cet envoi.
+        skippedAlreadyClaimed++
+        continue
+      }
+      if (!claimed || claimed.length === 0) {
+        skippedAlreadyClaimed++
+        continue
       }
 
-      if (outcome.kind === 'success') sent++
+      const { data: subscriptionRows, error: subscriptionsError } = await supabase
+        .from('push_subscriptions')
+        .select('id, user_id, endpoint, p256dh, auth, failure_count')
+        .eq('user_id', reminder.userId)
+      if (subscriptionsError) throw subscriptionsError
+
+      for (const subscription of (subscriptionRows ?? []) as PushSubscriptionRow[]) {
+        const outcome = await sendToSubscription(subscription)
+        const state = nextSubscriptionState(subscription.failure_count, outcome)
+
+        if (state.action === 'delete') {
+          const { error } = await supabase.from('push_subscriptions').delete().eq('id', subscription.id)
+          if (error) throw error
+        } else if (state.action === 'increment') {
+          const { error } = await supabase
+            .from('push_subscriptions')
+            .update({ failure_count: subscription.failure_count + 1 })
+            .eq('id', subscription.id)
+          if (error) throw error
+        } else {
+          const { error } = await supabase
+            .from('push_subscriptions')
+            .update({ failure_count: 0, last_success_at: new Date().toISOString() })
+            .eq('id', subscription.id)
+          if (error) throw error
+        }
+
+        if (outcome.kind === 'success') sent++
+      }
+    } catch (error) {
+      failed++
+      console.error('send-reminders: envoi', reminder.id, error)
     }
   }
 
-  return Response.json({ dueReminders: dueReminders.length, sent, skippedAlreadyClaimed })
+  return Response.json({ dueReminders: dueReminders.length, sent, skippedAlreadyClaimed, failed })
 }
 
 Deno.serve(async (req: Request) => {

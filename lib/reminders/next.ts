@@ -1,4 +1,4 @@
-import { localWeekdayAndMinutes, parseTimeLocalToMinutes } from '@/lib/reminders/due'
+import { isValidTimezone, localWeekdayAndMinutes, parseTimeLocalToMinutes } from '@/lib/reminders/due'
 
 /**
  * Prochaine occurrence parmi plusieurs rappels, en toutes lettres, pour l'accueil
@@ -74,6 +74,7 @@ export function nextReminderLabel(reminders: ReminderSchedule[], now: Date): str
 
   for (const reminder of reminders) {
     if (!reminder.active || reminder.weekdays.length === 0) continue
+    if (!isValidTimezone(reminder.timezone)) continue
 
     const candidate = nextOccurrence(reminder, now)
     if (candidate === null) continue
