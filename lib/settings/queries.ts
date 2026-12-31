@@ -21,17 +21,41 @@ export async function hasSettings(supabase: SupabaseClient): Promise<boolean> {
   return data !== null
 }
 
-/** Matériel disponible par défaut, `[]` si l'utilisateur n'a jamais réglé. */
-export async function getAvailableEquipment(supabase: SupabaseClient): Promise<EquipmentCode[]> {
+export type UserSettings = {
+  availableEquipment: EquipmentCode[]
+  practices: PracticeCode[]
+  mainPractice: PracticeCode | null
+  majorDeficitFocus: MobilityFocusCode | null
+}
+
+type RawUserSettingsRow = {
+  available_equipment: EquipmentCode[] | null
+  practices: PracticeCode[] | null
+  main_practice: PracticeCode | null
+  major_deficit_focus: MobilityFocusCode | null
+}
+
+/**
+ * Tous les réglages en une seule lecture : ils tiennent sur une ligne, et une
+ * requête par colonne coûterait un aller-retour réseau chacune. Listes vides et
+ * `null` si l'utilisateur n'a jamais rien réglé.
+ */
+export async function getUserSettings(supabase: SupabaseClient): Promise<UserSettings> {
   const { data, error } = await supabase
     .from('user_settings')
-    .select('available_equipment')
+    .select('available_equipment, practices, main_practice, major_deficit_focus')
     .limit(1)
     .maybeSingle()
 
   if (error) throw error
 
-  return (data?.available_equipment as EquipmentCode[] | undefined) ?? []
+  const row = data as RawUserSettingsRow | null
+  return {
+    availableEquipment: row?.available_equipment ?? [],
+    practices: row?.practices ?? [],
+    mainPractice: row?.main_practice ?? null,
+    majorDeficitFocus: row?.major_deficit_focus ?? null,
+  }
 }
 
 /** Crée ou met à jour le réglage matériel de l'utilisateur courant. */
@@ -67,32 +91,6 @@ export async function updateAvailableEquipment(
 
   const { error } = await supabase.from('user_settings').insert({ user_id: user.id, ...payload })
   if (error) throw error
-}
-
-/** Pratiques sportives sélectionnées, `[]` si l'utilisateur n'a jamais réglé. */
-export async function getPractices(supabase: SupabaseClient): Promise<PracticeCode[]> {
-  const { data, error } = await supabase
-    .from('user_settings')
-    .select('practices')
-    .limit(1)
-    .maybeSingle()
-
-  if (error) throw error
-
-  return (data?.practices as PracticeCode[] | undefined) ?? []
-}
-
-/** Sport principal, `null` si non désigné. */
-export async function getMainPractice(supabase: SupabaseClient): Promise<PracticeCode | null> {
-  const { data, error } = await supabase
-    .from('user_settings')
-    .select('main_practice')
-    .limit(1)
-    .maybeSingle()
-
-  if (error) throw error
-
-  return (data?.main_practice as PracticeCode | null | undefined) ?? null
 }
 
 /**
@@ -142,21 +140,6 @@ export async function updatePractices(
 
   const { error } = await supabase.from('user_settings').insert({ user_id: user.id, ...payload })
   if (error) throw error
-}
-
-/** Déficit majeur de mobilité, `null` si l'utilisateur n'a jamais réglé. */
-export async function getMajorDeficitFocus(
-  supabase: SupabaseClient,
-): Promise<MobilityFocusCode | null> {
-  const { data, error } = await supabase
-    .from('user_settings')
-    .select('major_deficit_focus')
-    .limit(1)
-    .maybeSingle()
-
-  if (error) throw error
-
-  return (data?.major_deficit_focus as MobilityFocusCode | null | undefined) ?? null
 }
 
 /** Crée ou met à jour le déficit majeur de mobilité de l'utilisateur courant. */

@@ -43,14 +43,17 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     },
   })
 
-  // getUser et pas getSession : seul getUser revalide le token auprès de Supabase.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // getClaims et pas getSession : la signature du token est vérifiée, là où getSession
+  // fait confiance au cookie. Et pas getUser, qui ajoute un appel réseau à chaque
+  // navigation : le projet signe en ES256, la vérification se fait ici avec la clé
+  // publique. Un token expiré est toujours rafraîchi. Contrepartie acceptée : une
+  // session révoquée reste valable jusqu'à l'expiration de son token.
+  const { data } = await supabase.auth.getClaims()
+  const isAuthenticated = data !== null
 
   const { pathname } = request.nextUrl
 
-  if (!user && !isPublic(pathname)) {
+  if (!isAuthenticated && !isPublic(pathname)) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     url.search = ''
@@ -60,7 +63,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     return NextResponse.redirect(url)
   }
 
-  if (user && pathname === '/login') {
+  if (isAuthenticated && pathname === '/login') {
     const url = request.nextUrl.clone()
     url.pathname = '/'
     url.search = ''

@@ -29,7 +29,7 @@ type ExerciseRow = {
   exercise_equipment: { equipment_code: Exercise['equipment'][number] }[]
 }
 
-export async function loadCatalog(supabase: SupabaseClient): Promise<CatalogExercise[]> {
+async function loadCatalog(supabase: SupabaseClient): Promise<CatalogExercise[]> {
   const { data, error } = await supabase
     .from('exercises')
     .select(
@@ -67,45 +67,44 @@ export type GeneratorHistory = {
 }
 
 /**
- * Fraîcheur (`exercise_last_performed`) et volume 30 jours par zone, pour la
- * pondération de l'étape 3 (`docs/generator.md`). Tant que le Lot 3 (exécution)
- * n'existe pas, aucune séance n'est `completed` : les deux Maps sont vides, ce
- * qui est le résultat réel de la requête, pas un stub à remplacer plus tard.
+ * Catalogue, fraîcheur (`exercise_last_performed`) et volume 30 jours par zone,
+ * pour la pondération de l'étape 3 (`docs/generator.md`).
+ *
+ * Les trois lectures partent en parallèle : chacune est un aller-retour réseau
+ * complet, et le catalogue ne sert qu'à répartir le volume par zone une fois les
+ * lignes reçues, pas à construire les requêtes.
  */
-export async function loadGeneratorHistory(
+export async function loadGeneratorData(
   supabase: SupabaseClient,
-  catalog: Exercise[],
-): Promise<GeneratorHistory> {
-  const zonesByExerciseId = new Map(catalog.map((e) => [e.id, e.zones]))
+): Promise<{ catalog: CatalogExercise[]; history: GeneratorHistory }> {
+  const since = new Date()
+  since.setDate(since.getDate() - 30)
 
+  const [catalog, lastPerformedResult, itemsResult] = await Promise.all([
+    loadCatalog(supabase),
+    supabase.from('exercise_last_performed').select('exercise_id, last_performed_at'),
+    supabase
+      .from('session_items')
+      .select('exercise_id, duration_s, per_side, sessions!inner(status, completed_at)')
+      .eq('sessions.status', 'completed')
+      .gte('sessions.completed_at', since.toISOString()),
+  ])
+
+  if (lastPerformedResult.error) throw lastPerformedResult.error
+  if (itemsResult.error) throw itemsResult.error
+
+  const zonesByExerciseId = new Map(catalog.map((e) => [e.id, e.zones]))
   const lastPerformed = new Map<ExerciseId, Date>()
   const zoneVolume30d = new Map<ZoneCode, number>()
 
-  const { data: lastPerformedRows, error: lastPerformedError } = await supabase
-    .from('exercise_last_performed')
-    .select('exercise_id, last_performed_at')
-
-  if (lastPerformedError) throw lastPerformedError
-
-  for (const row of (lastPerformedRows ?? []) as {
+  for (const row of (lastPerformedResult.data ?? []) as {
     exercise_id: string
     last_performed_at: string | null
   }[]) {
     if (row.last_performed_at) lastPerformed.set(row.exercise_id, new Date(row.last_performed_at))
   }
 
-  const since = new Date()
-  since.setDate(since.getDate() - 30)
-
-  const { data: itemRows, error: itemsError } = await supabase
-    .from('session_items')
-    .select('exercise_id, duration_s, per_side, sessions!inner(status, completed_at)')
-    .eq('sessions.status', 'completed')
-    .gte('sessions.completed_at', since.toISOString())
-
-  if (itemsError) throw itemsError
-
-  for (const row of (itemRows ?? []) as {
+  for (const row of (itemsResult.data ?? []) as {
     exercise_id: string
     duration_s: number
     per_side: boolean
@@ -116,5 +115,5 @@ export async function loadGeneratorHistory(
     }
   }
 
-  return { lastPerformed, zoneVolume30d }
+  return { catalog, history: { lastPerformed, zoneVolume30d } }
 }
