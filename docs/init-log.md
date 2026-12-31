@@ -186,9 +186,9 @@ build. Vérifié dans le code de Next installé plutôt que supposé.
 
 Le proxy tourne sur toutes les routes hors fichiers statiques, y compris `/login` :
 c'est lui qui rafraîchit le token, et l'exclure des pages publiques déconnecte au bout
-d'une heure. Il utilise `getUser()` et non `getSession()`, seul le premier revalide le
-token auprès de Supabase — `getSession()` fait confiance au cookie, qui est modifiable
-côté client.
+d'une heure. Il utilise `getClaims()` et non `getSession()` : le premier vérifie la
+signature du token, le second fait confiance au cookie, qui est modifiable côté client.
+`getUser()`, utilisé à l'origine, ajoutait un appel réseau à chaque navigation.
 
 **Adresse et mot de passe, pas de lien magique.** Le lot 0 a d'abord été écrit avec un
 lien magique, conformément à `CLAUDE.md`, puis basculé sur mot de passe classique.

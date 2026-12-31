@@ -4,7 +4,7 @@ import type { PGlite } from '@electric-sql/pglite'
 import { createTestDb } from '@/lib/db/test-db'
 
 /**
- * `getAvailableEquipment`/`updateAvailableEquipment` passent par le client Supabase,
+ * `getUserSettings`/`updateAvailableEquipment` passent par le client Supabase,
  * pas testables directement contre PGlite (pas de PostgREST ici). On vérifie donc la
  * table et la contrainte d'unicité par `user_id` au niveau SQL, comme
  * `session_history_summary.test.ts` le fait pour sa fonction.

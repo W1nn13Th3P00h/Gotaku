@@ -1,10 +1,5 @@
 import { getReminders } from '@/lib/push/queries'
-import {
-  getAvailableEquipment,
-  getMainPractice,
-  getMajorDeficitFocus,
-  getPractices,
-} from '@/lib/settings/queries'
+import { getUserSettings } from '@/lib/settings/queries'
 import { createClient } from '@/lib/supabase/server'
 
 import { SettingsScreen } from '@/app/settings/settings-screen'
@@ -17,23 +12,20 @@ export const metadata = { title: 'Réglages — Gokaku' }
 
 export default async function SettingsPage() {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  const reminders = await getReminders(supabase)
-  const availableEquipment = await getAvailableEquipment(supabase)
-  const practices = await getPractices(supabase)
-  const mainPractice = await getMainPractice(supabase)
-  const majorDeficitFocus = await getMajorDeficitFocus(supabase)
+  const [{ data: auth }, reminders, settings] = await Promise.all([
+    supabase.auth.getClaims(),
+    getReminders(supabase),
+    getUserSettings(supabase),
+  ])
 
   return (
     <SettingsScreen
-      email={user?.email ?? ''}
+      email={auth?.claims.email ?? ''}
       reminders={reminders}
-      availableEquipment={availableEquipment}
-      practices={practices}
-      mainPractice={mainPractice}
-      majorDeficitFocus={majorDeficitFocus}
+      availableEquipment={settings.availableEquipment}
+      practices={settings.practices}
+      mainPractice={settings.mainPractice}
+      majorDeficitFocus={settings.majorDeficitFocus}
     />
   )
 }
